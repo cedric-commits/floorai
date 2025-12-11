@@ -2,6 +2,9 @@ import { GoogleGenAI } from "@google/genai";
 import { SimulationRequest } from './types';
 import { resizeImage } from './files';
 
+// Declare process for TypeScript since Vite replaces this at build time
+declare const process: { env: { API_KEY?: string } };
+
 export const generateFloorSimulation = async (request: SimulationRequest): Promise<string> => {
   let apiKey = process.env.API_KEY;
 
@@ -14,9 +17,6 @@ export const generateFloorSimulation = async (request: SimulationRequest): Promi
   if ((apiKey.startsWith('"') && apiKey.endsWith('"')) || (apiKey.startsWith("'") && apiKey.endsWith("'"))) {
     apiKey = apiKey.substring(1, apiKey.length - 1);
   }
-
-  // Debug log (safe)
-  console.log(`Using API Key starting with: ${apiKey.substring(0, 4)}...`);
 
   const ai = new GoogleGenAI({ apiKey });
 
@@ -93,13 +93,16 @@ export const generateFloorSimulation = async (request: SimulationRequest): Promi
       },
     });
 
-    // Parse response
+    // Parse response with strict safety checks
     const candidates = response.candidates;
     if (candidates && candidates.length > 0) {
-       for (const part of candidates[0].content.parts) {
-         if (part.inlineData) {
-           return part.inlineData.data; // Return base64 string
-         }
+       const firstCandidate = candidates[0];
+       if (firstCandidate.content && firstCandidate.content.parts) {
+          for (const part of firstCandidate.content.parts) {
+             if (part.inlineData && part.inlineData.data) {
+               return part.inlineData.data; // Return base64 string
+             }
+          }
        }
     }
     
