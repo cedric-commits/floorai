@@ -1,6 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
 import { SimulationRequest } from '../types';
 
+// Declare process locally to satisfy TypeScript in this file
+declare const process: { env: { API_KEY?: string } };
+
 export const generateFloorSimulation = async (request: SimulationRequest): Promise<string> => {
   if (!process.env.API_KEY) {
     throw new Error("API Key is missing");
@@ -79,12 +82,15 @@ export const generateFloorSimulation = async (request: SimulationRequest): Promi
       }
     });
 
-    // Parse response
+    // Parse response with strict safety checks to avoid TS2532/TS2322 errors
     const candidates = response.candidates;
     if (candidates && candidates.length > 0) {
-       for (const part of candidates[0].content.parts) {
-         if (part.inlineData) {
-           return part.inlineData.data; // Return base64 string
+       const content = candidates[0].content;
+       if (content && content.parts) {
+         for (const part of content.parts) {
+           if (part.inlineData && part.inlineData.data) {
+             return part.inlineData.data; // Return base64 string
+           }
          }
        }
     }
