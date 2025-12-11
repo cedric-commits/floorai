@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Copy of FloorGenius AI",
+  "description": "Visualize different flooring options in your room instantly using Gemini AI. Upload a room photo and select a preset or match a product sample.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
